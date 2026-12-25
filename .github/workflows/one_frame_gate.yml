@@ -20,14 +20,14 @@ jobs:
           python -m pip install --upgrade pip -q
           python -m pip install bpy pillow numpy -q
 
-      - name: Render Master Frame (Real Sculpted Human .glb 1080x1920)
+      - name: Render Shot 01 V3 (Freestyle Comic Ink + Sharp Focus + Exact Western Colors)
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          python one_frame_real_glb.py
+          python one_frame_shot01_v3.py
 
-      - name: Upload Master Frame Real Human GLB
+      - name: Upload Shot 01 V3 Master Frame
         uses: actions/upload-artifact@v4
         with:
-          name: master-real-human-glb
-          path: one_frame_out/master_real_human_glb.jpg
+          name: master-shot01-v3
+          path: one_frame_out/master_shot01_v3.jpg
