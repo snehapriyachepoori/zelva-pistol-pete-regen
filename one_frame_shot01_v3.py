@@ -370,45 +370,63 @@ def main():
             toonify_hard(mrail, override_rgb=(0.44, 0.28, 0.17), shadow_mult=(0.45, 0.40, 0.48))
             rail.data.materials.append(mrail)
 
-    # === HERO RAIDER LEADER (Center, Black Horse, Dark Charcoal Duster & Black Hat, Raised Revolver!) ===
-    import_glb_western("Horse.glb", "BlackHorse", 1.80, (0.0, 1.8, 0.0), rot_z_deg=180.0, horse_override=(0.13, 0.12, 0.15), outline_thick=0.008)
-    r0, arm0, _ = import_glb_western("readyplayer.me.glb", "RaiderLeader", 1.86, (0.0, 1.65, 0.78), rot_z_deg=0.0, coat_override=(0.16, 0.16, 0.19), outline_thick=0.0055)
+    # === HERO RAIDER LEADER (Center, Black Horse facing HEAD-ON toward camera, seated in saddle!) ===
+    import_glb_western("Horse.glb", "BlackHorse", 1.85, (0.0, 2.0, 0.0), rot_z_deg=0.0, horse_override=(0.13, 0.12, 0.15), outline_thick=0.008)
+    r0, arm0, _ = import_glb_western("readyplayer.me.glb", "RaiderLeader", 1.82, (0.0, 2.05, 0.34), rot_z_deg=0.0, coat_override=(0.16, 0.16, 0.19), outline_thick=0.0055)
     if arm0 and arm0.pose:
         for pb in arm0.pose.bones:
             bn = pb.name.lower()
             pb.rotation_mode = "XYZ"
             if "rightarm" in bn:
-                pb.rotation_euler = Euler((math.radians(-68), math.radians(10), math.radians(22)), "XYZ")
+                pb.rotation_euler = Euler((math.radians(-42), math.radians(12), math.radians(28)), "XYZ")
             elif "rightforearm" in bn:
-                pb.rotation_euler = Euler((math.radians(-45), 0, 0), "XYZ")
+                pb.rotation_euler = Euler((math.radians(-58), 0, 0), "XYZ")
             elif "leftarm" in bn:
-                pb.rotation_euler = Euler((math.radians(32), math.radians(10), math.radians(-18)), "XYZ")
+                pb.rotation_euler = Euler((math.radians(38), math.radians(8), math.radians(-14)), "XYZ")
             elif "leftupleg" in bn:
-                pb.rotation_euler = Euler((math.radians(42), 0, math.radians(-22)), "XYZ")
+                pb.rotation_euler = Euler((math.radians(48), 0, math.radians(24)), "XYZ")
             elif "rightupleg" in bn:
-                pb.rotation_euler = Euler((math.radians(42), 0, math.radians(22)), "XYZ")
-    # Raised silver revolver in Raider Leader's right hand!
-    make_revolver((-0.44, 1.38, 2.26), rot=(82, 0, 0), scale=1.18)
+                pb.rotation_euler = Euler((math.radians(48), 0, math.radians(-24)), "XYZ")
+            elif "leftleg" in bn or "rightleg" in bn:
+                pb.rotation_euler = Euler((math.radians(-52), 0, 0), "XYZ")
+    # Real-scale silver revolver gripped cleanly upright in Raider Leader's raised right hand!
+    make_revolver((-0.44, 1.72, 1.88), rot=(85, 0, 180), scale=0.58)
 
-    # === FLANKING RIDER LEFT (Brown Horse, Bold Red Western Shirt!) ===
-    import_glb_western("Horse.glb", "BrownHorseL", 1.75, (-1.85, 3.8, 0.0), rot_z_deg=176.0, horse_override=(0.44, 0.25, 0.14), outline_thick=0.008)
-    import_glb_western("readyplayer.me.glb", "RaiderLeft", 1.82, (-1.85, 3.65, 0.76), rot_z_deg=6.0, coat_override=(0.74, 0.20, 0.16), outline_thick=0.0055)
+    # === FLANKING RIDER LEFT (Brown Horse head-on, Bold Red Western Shirt!) ===
+    import_glb_western("Horse.glb", "BrownHorseL", 1.78, (-1.28, 3.6, 0.0), rot_z_deg=8.0, horse_override=(0.44, 0.25, 0.14), outline_thick=0.008)
+    _, armL, _ = import_glb_western("readyplayer.me.glb", "RaiderLeft", 1.80, (-1.28, 3.65, 0.32), rot_z_deg=8.0, coat_override=(0.74, 0.20, 0.16), outline_thick=0.0055)
+    if armL and armL.pose:
+        for pb in armL.pose.bones:
+            bn = pb.name.lower()
+            pb.rotation_mode = "XYZ"
+            if "leftupleg" in bn:
+                pb.rotation_euler = Euler((math.radians(48), 0, math.radians(24)), "XYZ")
+            elif "rightupleg" in bn:
+                pb.rotation_euler = Euler((math.radians(48), 0, math.radians(-24)), "XYZ")
 
-    # === FLANKING RIDER RIGHT (Chestnut Horse, Deep Green Western Shirt!) ===
-    import_glb_western("Horse.glb", "BrownHorseR", 1.75, (1.85, 3.6, 0.0), rot_z_deg=184.0, horse_override=(0.52, 0.30, 0.16), outline_thick=0.008)
-    import_glb_western("readyplayer.me.glb", "RaiderRight", 1.82, (1.85, 3.45, 0.76), rot_z_deg=-6.0, coat_override=(0.20, 0.46, 0.26), outline_thick=0.0055)
+    # === FLANKING RIDER RIGHT (Chestnut Horse head-on, Deep Green Western Shirt!) ===
+    import_glb_western("Horse.glb", "BrownHorseR", 1.78, (1.28, 3.5, 0.0), rot_z_deg=-8.0, horse_override=(0.52, 0.30, 0.16), outline_thick=0.008)
+    _, armR, _ = import_glb_western("readyplayer.me.glb", "RaiderRight", 1.80, (1.28, 3.55, 0.32), rot_z_deg=-8.0, coat_override=(0.20, 0.46, 0.26), outline_thick=0.0055)
+    if armR and armR.pose:
+        for pb in armR.pose.bones:
+            bn = pb.name.lower()
+            pb.rotation_mode = "XYZ"
+            if "leftupleg" in bn:
+                pb.rotation_euler = Euler((math.radians(48), 0, math.radians(24)), "XYZ")
+            elif "rightupleg" in bn:
+                pb.rotation_euler = Euler((math.radians(48), 0, math.radians(-24)), "XYZ")
 
-    # SHARP DEEP-FOCUS CINEMA CAMERA (ZERO BLURRY MUSH! Slight low-angle matching @ZelvaStudio 0:01!)
+    # SHARP DEEP-FOCUS CINEMA CAMERA (Tight hero low-angle matching @ZelvaStudio 0:01!)
     cd = bpy.data.cameras.new("CamS01")
     cd.sensor_fit = "VERTICAL"
     cd.sensor_height = 36.0
-    cd.lens = 38.0
-    cd.dof.use_dof = False  # RAZOR-SHARP across hero, horses, road & surroundings!
+    cd.lens = 42.0
+    cd.dof.use_dof = False
     co = bpy.data.objects.new("CamS01", cd)
     scene.collection.objects.link(co)
     scene.camera = co
-    co.location = Vector((0.0, -2.55, 1.62))
-    tgt = Vector((0.0, 2.0, 1.88))
+    co.location = Vector((0.0, -2.15, 1.48))
+    tgt = Vector((0.0, 2.0, 1.56))
     co.rotation_euler = (tgt - co.location).to_track_quat("-Z", "Y").to_euler()
 
     out_path = OUT_DIR / "master_shot01_v3.jpg"
