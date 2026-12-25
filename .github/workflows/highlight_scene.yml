@@ -1,0 +1,68 @@
+name: Cloud Blender 6s Highlight Acting Scene (Kneel + Handoff + 720 Spin + Head Turn)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Blender bpy, Pillow, NumPy & Mesa EGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+          python -m pip install --upgrade pip -q
+          python -m pip install bpy pillow numpy -q
+
+      - name: Render 6s Acting Highlight Frames (Worker ${{ matrix.worker }}/6)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          python highlight_scene_revolver.py -- --worker ${{ matrix.worker }} --workers 6 --scale 0.75
+
+      - name: Upload Worker Frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: hl-frames-${{ matrix.worker }}
+          path: highlight_frames/*.jpg
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download All Highlight Frames
+        uses: actions/download-artifact@v4
+        with:
+          pattern: hl-frames-*
+          path: highlight_frames
+          merge-multiple: true
+
+      - name: Install FFmpeg, Pillow, NumPy & Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+          python3 -m pip install pillow numpy -q
+
+      - name: Assemble 6s Highlight Acting Video & 12-Frame Action Strip
+        run: |
+          python3 assemble_highlight.py
+
+      - name: Upload 6s Highlight Video & Action Strip
+        uses: actions/upload-artifact@v4
+        with:
+          name: highlight-revolver-scene
+          path: |
+            highlight_revolver.mp4
+            highlight_review/highlight_action_strip.jpg
