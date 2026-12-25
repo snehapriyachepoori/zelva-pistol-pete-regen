@@ -2,8 +2,6 @@ name: Cloud Blender 3D Toon Render — Pistol Pete Full 1:45 (12 Workers)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 jobs:
   render:
