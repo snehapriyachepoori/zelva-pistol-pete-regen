@@ -1,0 +1,33 @@
+name: Cloud Blender ONE-FRAME Master Benchmark (Shot 02)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  one-frame:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Blender bpy, Pillow, NumPy & Mesa EGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+          python -m pip install --upgrade pip -q
+          python -m pip install bpy pillow numpy -q
+
+      - name: Render Master Frame Shot 02 (1080x1920)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          python one_frame_master_s02.py
+
+      - name: Upload Master Frame Shot 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-shot-02
+          path: one_frame_out/master_shot02.jpg
