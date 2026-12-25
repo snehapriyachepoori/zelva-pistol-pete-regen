@@ -151,6 +151,8 @@ def enable_freestyle_comic_ink(scene, line_thickness=2.2):
     ls.select_crease = True
     ls.select_material_boundary = True
     ls.select_edge_mark = False
+    if ls.linestyle is None:
+        ls.linestyle = bpy.data.linestyles.new("ZelvaInkStyle")
     ls.linestyle.color = (0.04, 0.03, 0.05)
     ls.linestyle.thickness = line_thickness
     ls.linestyle.caps = "ROUND"
