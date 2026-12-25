@@ -20,14 +20,14 @@ jobs:
           python -m pip install --upgrade pip -q
           python -m pip install bpy pillow numpy -q
 
-      - name: Render Shot 01 V3 (Freestyle Comic Ink + Sharp Focus + Exact Western Colors)
+      - name: Render Exact Reference Shot 03 (3-Keyframe Hand Contact Gate)
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          python one_frame_shot01_v3.py
+          python recreate_s03_handoff.py
 
-      - name: Upload Shot 01 V3 Master Frame
+      - name: Upload Shot 03 Contact Gate Strip
         uses: actions/upload-artifact@v4
         with:
-          name: master-shot01-v3
-          path: one_frame_out/master_shot01_v3.jpg
+          name: s03-contact-gate
+          path: s03_gate_out/*.jpg
