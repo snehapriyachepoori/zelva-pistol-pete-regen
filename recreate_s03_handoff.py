@@ -361,40 +361,47 @@ def main():
     enable_freestyle(scene, thickness=1.8)
     build_doorway_threshold(scene)
 
-    # Exact @ZelvaStudio 0:09 Cast:
+    # Exact @ZelvaStudio 0:09 Cast standing close across the doorway threshold:
     # Left: 8yo Frank (white shirt, orange overalls/pants)
     boy_root, boy_arm, _ = import_human_costumed(
-        "Boy8", 1.32, (-0.42, 0.0, 0.0), rot_z=86.0,
+        "Boy8", 1.32, (-0.36, 0.0, 0.0), rot_z=86.0,
         top_rgb=(0.94, 0.92, 0.88), bottom_rgb=(0.86, 0.44, 0.16)
     )
     # Right: Old Neighbor (dark gray shirt, blue patched pants)
     neigh_root, neigh_arm, _ = import_human_costumed(
-        "Neighbor", 1.72, (0.48, 0.0, -0.22), rot_z=-86.0,
+        "Neighbor", 1.72, (0.40, 0.0, -0.20), rot_z=-86.0,
         top_rgb=(0.36, 0.38, 0.42), bottom_rgb=(0.28, 0.38, 0.56)
     )
 
-    # ROCK-STEADY CAMERAMAN FRAMING (Tight downward insert directly on hands + revolver DEAD-CENTER!)
+    # ROCK-STEADY CAMERAMAN (38mm portrait lens, auto-locked onto exact world-space hand-handoff midpoint!)
     cd = bpy.data.cameras.new("CamS03")
     cd.sensor_fit = "VERTICAL"
     cd.sensor_height = 36.0
-    cd.lens = 52.0
-    cd.dof.use_dof = False  # ZERO blur!
+    cd.lens = 38.0
+    cd.dof.use_dof = False
     cam = bpy.data.objects.new("CamS03", cd)
     scene.collection.objects.link(cam)
     scene.camera = cam
-    cam_loc = Vector((0.02, -1.08, 1.18))
-    tgt = Vector((0.02, 0.0, 0.84))
+
+    # Compute exact handoff height from boy's waist/chest so hands meet naturally in center!
+    bpy.context.view_layer.update()
+    b_sh = boy_arm.matrix_world @ boy_arm.pose.bones["RightArm"].head
+    n_sh = neigh_arm.matrix_world @ neigh_arm.pose.bones["RightArm"].head
+    mid = (b_sh + n_sh) * 0.5
+    hand_z = mid.z - 0.16
+    print(f"AUTO-FRAME HANDOFF CENTER: mid=({mid.x:.2f},{mid.y:.2f},{hand_z:.2f})")
+
+    # Rock-steady downward 22deg insert locked DEAD-CENTER on the hands!
+    cam_loc = Vector((mid.x, mid.y - 1.55, hand_z + 0.52))
+    tgt = Vector((mid.x, mid.y, hand_z - 0.04))
     cam.location = cam_loc
     cam.rotation_euler = (tgt - cam_loc).to_track_quat("-Z", "Y").to_euler()
 
     # Render 3 Contact Gate Keyframes:
-    # K1 (0.0s): Neighbor brings revolver in from right, boy's hands opening to receive
-    # K2 (1.5s): EXACT HAND-TO-HAND CONTACT (both hands physically touching revolver dead-center!)
-    # K3 (3.0s): Boy's two hands gripping the heavy revolver firmly as Neighbor pulls hand back
     states = [
-        ("K1_approach", Vector((0.14, -0.06, 0.88)), Vector((-0.14, -0.06, 0.82)), "neighbor"),
-        ("K2_contact",  Vector((0.00, -0.06, 0.86)), Vector((-0.02, -0.06, 0.85)), "neighbor"),
-        ("K3_gripped",  Vector((0.26, -0.06, 0.92)), Vector((-0.06, -0.06, 0.86)), "boy"),
+        ("K1_approach", Vector((mid.x + 0.16, mid.y - 0.05, hand_z + 0.04)), Vector((mid.x - 0.16, mid.y - 0.05, hand_z - 0.04)), "neighbor"),
+        ("K2_contact",  Vector((mid.x + 0.02, mid.y - 0.05, hand_z + 0.01)), Vector((mid.x - 0.02, mid.y - 0.05, hand_z)),        "neighbor"),
+        ("K3_gripped",  Vector((mid.x + 0.24, mid.y - 0.05, hand_z + 0.08)), Vector((mid.x - 0.04, mid.y - 0.05, hand_z + 0.02)), "boy"),
     ]
 
     rev = None
@@ -409,9 +416,9 @@ def main():
             bpy.data.objects.remove(rev, do_unlink=True)
 
         if holder == "neighbor":
-            rev = make_revolver_attached(neigh_arm, "RightHand", local_loc=(0.0, 0.07, 0.01), local_rot=(0, 90, 90), scale=1.0)
+            rev = make_revolver_attached(neigh_arm, "RightHand", local_loc=(0.0, 0.06, 0.01), local_rot=(0, 90, 90), scale=0.85)
         else:
-            rev = make_revolver_attached(boy_arm, "RightHand", local_loc=(0.0, 0.07, 0.01), local_rot=(0, -90, -90), scale=1.0)
+            rev = make_revolver_attached(boy_arm, "RightHand", local_loc=(0.0, 0.06, 0.01), local_rot=(0, -90, -90), scale=0.85)
 
         bpy.context.view_layer.update()
         scene.render.filepath = str(OUT_DIR / f"{label}.jpg")
