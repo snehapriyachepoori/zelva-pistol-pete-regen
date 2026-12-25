@@ -1,0 +1,9 @@
+audio/segments/
+audio/mix_raw.wav
+frames/
+frames_captioned/
+review/
+output/
+out.mp4
+__pycache__/
+*.pyc

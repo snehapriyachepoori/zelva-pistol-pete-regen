@@ -1,0 +1,70 @@
+name: Cloud Blender 3D Toon Render — Pistol Pete Full 1:45 (12 Workers)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Blender bpy & Mesa EGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+          python -m pip install --upgrade pip -q
+          python -m pip install bpy -q
+
+      - name: Render 3D Toon Human Actors & VFX (Worker ${{ matrix.worker }}/12)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          python agent5_camera_vfx.py -- --worker ${{ matrix.worker }} --workers 12 --scale 0.5
+
+      - name: Upload Worker Frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-w-${{ matrix.worker }}
+          path: frames/*.jpg
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download All Rendered Frames
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-w-*
+          path: frames
+          merge-multiple: true
+
+      - name: Install FFmpeg, Pillow & Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+          python3 -m pip install pillow -q
+
+      - name: Agent 7 — Burn Captions, Mux Audio & Build 22-Shot Contact Sheet
+        run: |
+          python3 agent7_editor_assemble.py
+
+      - name: Upload Final 1:45 Video & Contact Sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: pistol-pete-final
+          path: |
+            out.mp4
+            review/contact_sheet.jpg

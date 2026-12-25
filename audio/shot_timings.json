@@ -1,0 +1,156 @@
+[
+  {
+    "shot": 1,
+    "name": "six_riders_charge",
+    "start": 0.0,
+    "end": 3.826,
+    "duration": 3.826
+  },
+  {
+    "shot": 2,
+    "name": "boy_watches_terror",
+    "start": 3.826,
+    "end": 7.23,
+    "duration": 3.404
+  },
+  {
+    "shot": 3,
+    "name": "neighbor_hands_revolver",
+    "start": 7.23,
+    "end": 11.036,
+    "duration": 3.806
+  },
+  {
+    "shot": 4,
+    "name": "old_mans_curse",
+    "start": 11.036,
+    "end": 15.85,
+    "duration": 4.814
+  },
+  {
+    "shot": 5,
+    "name": "father_wagon_speech",
+    "start": 15.85,
+    "end": 23.496,
+    "duration": 7.646
+  },
+  {
+    "shot": 6,
+    "name": "heavy_gun_aim",
+    "start": 23.496,
+    "end": 27.056,
+    "duration": 3.56
+  },
+  {
+    "shot": 7,
+    "name": "practice_for_years",
+    "start": 27.056,
+    "end": 30.486,
+    "duration": 3.43
+  },
+  {
+    "shot": 8,
+    "name": "army_fort_laugh",
+    "start": 30.486,
+    "end": 38.468,
+    "duration": 7.982
+  },
+  {
+    "shot": 9,
+    "name": "colonel_pistol_pete",
+    "start": 38.468,
+    "end": 43.86,
+    "duration": 5.392
+  },
+  {
+    "shot": 10,
+    "name": "killers_in_cabin",
+    "start": 43.86,
+    "end": 51.434,
+    "duration": 7.574
+  },
+  {
+    "shot": 11,
+    "name": "porch_rifle_lunge",
+    "start": 51.434,
+    "end": 56.658,
+    "duration": 5.224
+  },
+  {
+    "shot": 12,
+    "name": "porch_double_drop",
+    "start": 56.658,
+    "end": 65.678,
+    "duration": 9.02
+  },
+  {
+    "shot": 13,
+    "name": "cold_portrait_ride",
+    "start": 65.678,
+    "end": 71.758,
+    "duration": 6.08
+  },
+  {
+    "shot": 14,
+    "name": "topdown_funeral",
+    "start": 71.758,
+    "end": 77.554,
+    "duration": 5.796
+  },
+  {
+    "shot": 15,
+    "name": "twin_brothers_standoff",
+    "start": 77.554,
+    "end": 82.176,
+    "duration": 4.622
+  },
+  {
+    "shot": 16,
+    "name": "brothers_draw_drop",
+    "start": 82.176,
+    "end": 88.672,
+    "duration": 6.496
+  },
+  {
+    "shot": 17,
+    "name": "saloon_doors_entry",
+    "start": 88.672,
+    "end": 95.238,
+    "duration": 6.566
+  },
+  {
+    "shot": 18,
+    "name": "poker_table_laugh",
+    "start": 95.238,
+    "end": 102.055,
+    "duration": 6.817
+  },
+  {
+    "shot": 19,
+    "name": "saloon_five_shots",
+    "start": 102.055,
+    "end": 111.701,
+    "duration": 9.646
+  },
+  {
+    "shot": 20,
+    "name": "college_handshake",
+    "start": 111.701,
+    "end": 116.253,
+    "duration": 4.552
+  },
+  {
+    "shot": 21,
+    "name": "stadium_crowd_cheer",
+    "start": 116.253,
+    "end": 121.119,
+    "duration": 4.866
+  },
+  {
+    "shot": 22,
+    "name": "mascot_guns_reveal",
+    "start": 121.119,
+    "end": 126.491,
+    "duration": 5.372
+  }
+]
