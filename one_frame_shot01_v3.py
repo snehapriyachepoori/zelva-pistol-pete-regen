@@ -158,7 +158,32 @@ def enable_freestyle_comic_ink(scene, line_thickness=2.2):
     ls.linestyle.caps = "ROUND"
 
 
-def import_glb_western(filename: str, name: str, target_height: float, location=(0, 0, 0), rot_z_deg=0.0, coat_override=None, horse_override=None, outline_thick=0.006):
+def apply_facial_expression(meshes, expr: str = "scowl"):
+    """Drives real ReadyPlayerMe ARKit/Oculus 3D facial blendshapes (shape keys) for genuine human acting!"""
+    presets = {
+        "scowl": {"browDownLeft": 1.0, "browDownRight": 1.0, "eyeSquintLeft": 0.65, "eyeSquintRight": 0.65,
+                  "mouthFrownLeft": 0.85, "mouthFrownRight": 0.85, "mouthPressLeft": 0.6, "mouthPressRight": 0.6,
+                  "noseSneerLeft": 0.5, "noseSneerRight": 0.5},
+        "terror": {"browInnerUp": 1.0, "browOuterUpLeft": 0.8, "browOuterUpRight": 0.8,
+                   "eyeWideLeft": 1.0, "eyeWideRight": 1.0, "jawOpen": 0.75, "mouthStretchLeft": 0.6, "mouthStretchRight": 0.6},
+        "laugh": {"mouthSmileLeft": 1.0, "mouthSmileRight": 1.0, "jawOpen": 0.55, "cheekSquintLeft": 0.8, "cheekSquintRight": 0.8},
+        "wink": {"eyeBlinkLeft": 1.0, "mouthSmileLeft": 0.9, "mouthSmileRight": 0.9, "cheekSquintLeft": 0.7},
+    }
+    weights = presets.get(expr, {})
+    logged = False
+    for m in meshes:
+        sk = getattr(m.data, "shape_keys", None)
+        if not sk or not sk.key_blocks:
+            continue
+        if not logged:
+            print("FACIAL BLENDSHAPES FOUND:", [k.name for k in sk.key_blocks][:35])
+            logged = True
+        for kb in sk.key_blocks:
+            if kb.name in weights:
+                kb.value = weights[kb.name]
+
+
+def import_glb_western(filename: str, name: str, target_height: float, location=(0, 0, 0), rot_z_deg=0.0, coat_override=None, horse_override=None, outline_thick=0.006, expr="scowl"):
     path = GLB_DIR / filename
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(path))
@@ -204,18 +229,26 @@ def import_glb_western(filename: str, name: str, target_height: float, location=
                 toonify_hard(mat, override_rgb=coat_override, shadow_mult=(0.40, 0.38, 0.48))
             elif "headwear" in mn or "hat" in mname:
                 toonify_hard(mat, override_rgb=(0.12, 0.11, 0.13) if coat_override else None, shadow_mult=(0.35, 0.34, 0.42))
+            elif "eye" in mn or "eye" in mname:
+                # Bright crisp comic white sclera + vivid iris so eyes ALWAYS pop!
+                toonify_hard(mat, shadow_mult=(0.92, 0.92, 0.95))
+            elif any(k in mn or k in mname for k in ("head", "skin", "face", "ear")):
+                # Warm bright skin with soft shadow so eyes, nose, mouth & ears stay 100% readable!
+                toonify_hard(mat, tint_rgb=(1.04, 0.96, 0.92), shadow_mult=(0.74, 0.64, 0.64))
             else:
                 toonify_hard(mat, shadow_mult=(0.52, 0.48, 0.60))
 
-        # Crisp silhouette ink outline (skipping eyes/teeth so face details stay super sharp)
+        # Crisp silhouette ink outline (skipping eyes/teeth/head interior so face features stay razor-clear!)
         if outline_thick > 0 and not any(k in mn for k in ("eye", "teeth", "lash", "cornea", "glasses")):
             m.data.materials.append(ink)
             mod = m.modifiers.new("InkOutline", "SOLIDIFY")
-            mod.thickness = outline_thick / max(0.15, sc)
+            mod.thickness = (outline_thick * 0.55 if "head" in mn else outline_thick) / max(0.15, sc)
             mod.offset = 1.0
             mod.use_flip_normals = True
             mod.material_offset = len(m.data.materials) - 1
 
+    if horse_override is None and expr:
+        apply_facial_expression(meshes, expr)
     return root, armature, meshes
 
 
@@ -322,9 +355,19 @@ def main():
     scene.view_settings.look = "None"
     scene.view_settings.exposure = 0.0
 
-    # ENABLE TRUE FREESTYLE COMIC INK LINES ON EVERYTHING (ACTORS + SURROUNDINGS)!
-    enable_freestyle_comic_ink(scene, line_thickness=2.4)
+    # ENABLE TRUE FREESTYLE COMIC INK LINES (1.6px crisp weight so face features stay razor-sharp, never muddy!)
+    enable_freestyle_comic_ink(scene, line_thickness=1.6)
     setup_shot01_sunset_sky(scene)
+
+    # Dedicated warm face-key AREA light from front-below so hat brim NEVER darkens eyes/nose/mouth/ears!
+    lf = bpy.data.lights.new("FaceExpressiveKey", type="AREA")
+    lf.energy = 65.0
+    lf.color = (1.0, 0.88, 0.74)
+    lf.size = 1.8
+    lfo = bpy.data.objects.new("FaceExpressiveKey", lf)
+    scene.collection.objects.link(lfo)
+    lfo.location = Vector((-0.4, -1.6, 1.85))
+    lfo.rotation_euler = (Vector((0.0, 2.0, 2.02)) - lfo.location).to_track_quat("-Z", "Y").to_euler()
 
     # Textured Dusty Ochre Western Road (ZERO flat featureless plane!)
     road_tex = make_dusty_road_tex()
@@ -416,17 +459,26 @@ def main():
             elif "rightupleg" in bn:
                 pb.rotation_euler = Euler((math.radians(48), 0, math.radians(-24)), "XYZ")
 
-    # SHARP DEEP-FOCUS CINEMA CAMERA (Tight hero low-angle matching @ZelvaStudio 0:01!)
+    # Distant sunset desert mesas/hills along horizon so upper sky feels rich & cinematic!
+    for hx, hy, sx, sz in ((-9.0, 26.0, 8.0, 3.8), (0.0, 30.0, 11.0, 2.8), (9.5, 25.0, 7.5, 4.2)):
+        bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=sx, radius2=sx * 0.45, depth=sz, location=(hx, hy, sz * 0.45))
+        mesa = bpy.context.active_object
+        mm = bpy.data.materials.new(f"Mesa_{hx}")
+        mm.use_nodes = True
+        toonify_hard(mm, override_rgb=(0.68, 0.42, 0.34), shadow_mult=(0.55, 0.42, 0.48))
+        mesa.data.materials.append(mm)
+
+    # SHARP TIGHTER HERO MEDIUM-WIDE CAMERA (Matches @ZelvaStudio 0:01 — Leader's expressive face, eyes, nose, mouth, ears & revolver command the frame!)
     cd = bpy.data.cameras.new("CamS01")
     cd.sensor_fit = "VERTICAL"
     cd.sensor_height = 36.0
-    cd.lens = 42.0
+    cd.lens = 54.0
     cd.dof.use_dof = False
     co = bpy.data.objects.new("CamS01", cd)
     scene.collection.objects.link(co)
     scene.camera = co
-    co.location = Vector((0.0, -2.15, 1.48))
-    tgt = Vector((0.0, 2.0, 1.56))
+    co.location = Vector((0.0, -1.25, 1.88))
+    tgt = Vector((0.0, 2.05, 1.92))
     co.rotation_euler = (tgt - co.location).to_track_quat("-Z", "Y").to_euler()
 
     out_path = OUT_DIR / "master_shot01_v3.jpg"
