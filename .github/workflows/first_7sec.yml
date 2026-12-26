@@ -1,0 +1,59 @@
+name: Cloud Blender Exact Recreation — First 7 Seconds (Shot 01 + Shot 02)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender bpy, Pillow, NumPy & Mesa EGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6
+          python -m pip install --upgrade pip -q
+          python -m pip install bpy pillow numpy -q
+      - name: Render First 7 Seconds (Worker ${{ matrix.worker }}/6)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          python recreate_first_7sec.py -- --worker ${{ matrix.worker }} --workers 6 --scale 0.75
+      - name: Upload Worker Frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: first7-frames-${{ matrix.worker }}
+          path: first7_frames/*.jpg
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: first7-frames-*
+          path: first7_frames
+          merge-multiple: true
+      - name: Install FFmpeg, Pillow & Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+          python3 -m pip install pillow -q
+      - name: Assemble First 7 Seconds Video & Strip
+        run: |
+          python3 assemble_first_7sec.py
+      - name: Upload First 7 Seconds Video & Strip
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-7sec-video
+          path: |
+            first_7sec.mp4
+            first7_review/first7_strip.jpg
